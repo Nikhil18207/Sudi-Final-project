@@ -1,0 +1,341 @@
+[000] INTERIM PROGRESS REPORT - 2
+[001] on
+[002] EDGE-INTELLIGENT AUTONOMOUS BUOY SYSTEM FOR DECENTRALIZED MARITIME BORDER SECURITY
+[003] Submitted by
+[004] Sudiksha Samanta (Reg. No.RA2211004010361)
+[005] Varala Sathvik (Reg. No. RA2211004010603)
+[006] Uday.V. Anand (Reg No.RA2211004010395)
+[007] Semester – VIII
+[008] Academic Year: 2025-26
+[009] Under the supervision of
+[010] Dr. Jenath M
+[011] Assistant Professor, Department of ECE
+[012] DEPARTMENT OF ELECTRONICS AND COMMUNICATION ENGINEERING
+[013] College of Engineering and Technology,
+[014] SRM Institute of Science and Technology
+[015] SRM Nagar, Kattankulathur – 603203, Kancheepuram District, Tamilnadu.
+[016] March 2026
+[017] Abstract
+[018] Monitoring maritime boundaries and Exclusive Economic Zones (EEZs) remains a critical challenge due to vast oceanic areas, high operational costs of manned patrols, and limited range of land-based radar systems. Existing solutions rely on centralized infrastructure, GPS-only threshold alerts, and expensive GSM/satellite communication, resulting in high false alarm rates, recurring costs, and lack of intelligent decision support. This paper presents an autonomous smart buoy network for persistent maritime boundary awareness through decentralized edge intelligence and machine learning-based vessel detection.The proposed system deploys solar-powered buoy nodes equipped with GPS, 6-axis IMU, and ultrasonic sensors along maritime boundaries, communicating via LoRa mesh topology (433 MHz, 2-5 km range) to eliminate infrastructure dependency.
+[019] We introduce the Inverse Wave Buoy Analogy concept, utilizing stationary buoy IMU to detect external vessel wakes through anomaly analysis—a paradigm shifts from traditional ship-mounted sea state estimation. WakeNet, an XGBoost gradient boosted classifier, processes five sensor features (three-axis accelerometer, wave height, and ultrasonic distance) to classify disturbance patterns into four categories: normal sea state, boat wake, debris or marine life, and sensor noise. A second XGBoost classifier, FusionNet, performs multi-sensor fusion across ten feature streams (IMU, GPS, LoRa signal quality, and ultrasonic) to produce a binary boundary violation assessment. SHAP-based explainable AI (ExplainNet), implemented via TreeExplainer, provides transparent alert generation with per-sensor contribution percentages grouped by sensor modality (IMU, GPS, Ultrasonic), addressing black-box limitations of existing systems.
+[020] Both models are trained at Ground Control Station startup on a structured 1,000-sample dataset containing timestamped GPS, IMU, LoRa signal, ultrasonic, and power metrics recorded at one-minute intervals. SHAP explanations are batch pre-computed for all samples, enabling zero-latency inference during live streaming. A FastAPI backend streams one inference result per second to all connected clients via native WebSocket, while a React-based web dashboard provides real-time visualization including an interactive GIS map, live IMU waveform and ultrasonic distance charts, an explainable alert panel with confidence scores and sensor contribution
+[021] breakdowns, system health monitoring, and a buoy fleet status table. The system achieves 10× cost reduction (₹3,000 vs ₹50,000+ commercial systems) with zero monthly communication fees, demonstrating a scalable, low-cost maritime surveillance platform with explainable autonomous decision-making.
+[022] SDG ALIGNMENT
+[023] Primary SDG: SDG 14 – Life Below Water
+[024] "Conserve and sustainably use the oceans, seas and marine resources for sustainable development"
+[025] The proposed Autonomous Smart Buoy Network directly addresses multiple targets under SDG 14:
+[026] Target 14.2 (Ecosystem Protection): By enabling continuous monitoring of maritime boundaries and EEZs, the system supports sustainable management and protection of marine and coastal ecosystems through early detection of unauthorized vessel intrusions that may engage in destructive fishing practices or marine resource exploitation.
+[027] Target 14.4 (Sustainable Fishing): The system contributes to effective regulation of harvesting and prevention of illegal, unreported, and unregulated (IUU) fishing by providing real-time autonomous detection and alerting capabilities for unauthorized vessels crossing into protected maritime zones, thereby supporting enforcement of fishing quotas and marine protected areas.
+[028] Target 14.7 (Economic Benefits): Enhances economic benefits from sustainable use of marine resources by protecting fishermen's livelihoods through prevention of illegal fishing activities, reducing operational costs of maritime patrols (fuel savings, manpower optimization), and enabling efficient allocation of enforcement resources based on intelligent risk assessment. Target 14.c (International Law Implementation): Supports implementation of international law as reflected in the United Nations Convention on the Law of the Sea (UNCLOS) by providing technological infrastructure for monitoring and enforcing maritime boundary regulations, EEZ sovereignty, and territorial waters demarcation.
+[029] Secondary SDG: SDG 9 – Industry, Innovation and Infrastructure
+[030] "Build resilient infrastructure, promote inclusive and sustainable industrialization and foster innovation"
+[031] The project demonstrates significant alignment with SDG 9 through:
+[032] Target 9.5 (Scientific Research & Innovation): Introduces novel research contributions in maritime IoT, edge computing, and explainable AI, advancing the state-of-the-art in autonomous marine surveillance systems through the Inverse Wave Buoy Analogy concept and attention-based multi-sensor fusion architectures.
+[033] Target 9.b (Domestic Technology Development): Develops indigenous low-cost technology (₹3,000 per node) using open-source frameworks and commercially available components, reducing dependency on expensive foreign commercial systems (₹50,000+) and promoting domestic innovation in maritime security infrastructure.
+[034] Target 9.4 (Resource Efficiency): Achieves significant resource efficiency improvements through solar-powered autonomous operation (eliminating fuel consumption), LoRa mesh networking (zero monthly communication fees), and edge intelligence (minimizing bandwidth and computational resource requirements), demonstrating sustainable infrastructure design principles.
+[035] Tertiary SDG: SDG 16 – Peace, Justice and Strong Institutions
+[036] "Promote peaceful and inclusive societies for sustainable development, provide access to justice for all and build effective, accountable and inclusive institutions at all levels"
+[037] The project contributes to SDG 16 through:
+[038] Target 16.a (Strengthen National Institutions): Enhances capabilities of national maritime security institutions (Coast Guard, Navy, Border Security Force) by providing advanced technological infrastructure for real-time maritime boundary monitoring, enabling proactive threat detection and rapid response coordination.
+[039] Target 16.4 (Combat Illicit Activities): Supports efforts to combat illicit flows and organized crime by detecting unauthorized vessel movements associated with smuggling, trafficking, and other illegal maritime activities through intelligent anomaly detection and risk-based alerting mechanisms.
+[040] Target 16.6 (Effective Institutions): Promotes development of effective, accountable institutions through transparent, explainable AI-based decision support that provides clear justification for alerts, enabling evidence-based law enforcement actions and reducing arbitrary interventions. Security Impact: The system strengthens maritime border security infrastructure while optimizing law enforcement resource allocation through intelligent risk assessment, contributing to peaceful and secure maritime zones that support economic development and regional stability.
+[041] LITERATURE SURVEY
+[042] Maritime boundary monitoring and Exclusive Economic Zone (EEZ) surveillance have gained significant attention due to increasing concerns about illegal fishing, smuggling, and unauthorized vessel intrusions. This literature survey examines existing research in wave buoy analogy systems, AI-enabled maritime surveillance, smart buoy IoT platforms, and fisherman alert systems to identify research gaps and establish the novelty of the proposed autonomous smart buoy network.
+[043] I. WAVE BUOY ANALOGY AND SEA STATE ESTIMATION
+[044] Lee et al. [1] conducted comprehensive comparative studies of physics-based and machine learning-based wave buoy analogy models under various ship operating conditions. The traditional wave buoy analogy approach utilizes ship-mounted Inertial Measurement Units (IMUs) to measure the vessel's own motion in waves, subsequently applying hydrodynamic models to estimate sea state parameters such as wave height, period, and spectral characteristics. The authors demonstrated that machine learning approaches, particularly neural networks, can improve sea state estimation accuracy compared to physics-based models by learning complex nonlinear relationships between ship motion and wave conditions. However, this research focuses exclusively on ship-mounted sensors for sea state estimation rather than vessel detection, representing a fundamentally different application domain. The proposed system introduces an inverse paradigm—utilizing stationary buoy-mounted IMUs to detect external vessel wakes through anomaly analysis, which has not been explored in existing wave buoy analogy literature.
+[045] II. AI-BASED MARITIME SURVEILLANCE SYSTEMS
+[046] Karst et al. [2] presented an AI-enabled acoustic buoy system for real-time detection and tracking of fast-moving vessels to enhance maritime domain awareness. Their system employs hydrophone arrays to capture underwater acoustic signatures of vessels, processing these signals through convolutional neural networks (CNNs) to achieve 96% detection accuracy. The acoustic approach demonstrates excellent performance for vessel classification based on engine noise and propeller cavitation patterns. However, hydrophone-based systems incur significantly higher hardware costs (commercial marine-grade hydrophones cost $1,000-$5,000 per unit) compared to MEMS IMU sensors ($2-$5 per unit), limiting scalability for large-scale deployments. Additionally, acoustic detection performance degrades in high-noise environments such as busy shipping lanes or areas with significant biological activity. The proposed system addresses these limitations by employing low-cost MEMS IMU sensors for wake pattern detection combined with multi-sensor fusion, achieving comparable detection performance at 1/10th the hardware cost.
+[047] Nasios and Vogklis [3] conducted a six-year operational meta-analysis of SatShipAI, a sensor-fused maritime surveillance platform integrating satellite imagery, Automatic Identification System (AIS) data, and radar information. Their analysis revealed that centralized satellite-based systems face challenges including high latency (15-30 minutes for satellite revisit times), dependency on cloud-free conditions for optical imagery, and substantial operational costs ($10,000-$50,000 per month for satellite data subscriptions). The authors identified the need for complementary real-time, localized surveillance systems that can operate autonomously without continuous satellite connectivity. The proposed buoy network addresses this gap through edge intelligence and decentralized architecture, providing real-time detection capabilities with sub-2-second alert latency independent of satellite infrastructure.
+[048] Baek et al. [4] developed a structure-guided global and local attention transformer for image inpainting of obscured ships in maritime surveillance imagery. While their attention mechanism approach demonstrates state-of-the-art performance for visual occlusion handling, it operates on post-processed imagery rather than real-time sensor data. The proposed system adopts gradient-boosted ensemble learning (XGBoost) for multi-modal sensor fusion, combining GPS, IMU, and ultrasonic features into a unified binary classifier for boundary violation detection—a computationally efficient and interpretable approach to multi-sensor decision-making in maritime IoT systems.
+[049] III. SMART BUOY IOT PLATFORMS
+[050] Karst et al. [2] presented an AI-enabled acoustic buoy system for real-time detection and tracking of fast-moving vessels to enhance maritime domain awareness. Their system employs hydrophone arrays to capture underwater acoustic signatures of vessels, processing these signals through convolutional neural networks (CNNs) to achieve 96% detection accuracy. The acoustic approach demonstrates excellent performance for vessel classification based on engine noise and propeller cavitation patterns. However, hydrophone-based systems incur significantly higher hardware costs (commercial marine-grade hydrophones cost $1,000-$5,000 per unit) compared to MEMS IMU sensors ($2-$5 per unit), limiting scalability for large-scale deployments. Additionally, acoustic detection performance degrades in high-noise environments such as busy shipping lanes or areas with significant biological activity. The proposed system addresses these limitations by employing low-cost MEMS IMU sensors for wake pattern detection combined with multi-sensor fusion, achieving comparable detection performance at 1/10th the hardware cost.
+[051] Nasios and Vogklis [3] conducted a six-year operational meta-analysis of SatShipAI, a sensor-fused maritime surveillance platform integrating satellite imagery, Automatic Identification System (AIS) data, and radar information. Their analysis revealed that centralized satellite-based systems face challenges including high latency (15-30 minutes for satellite revisit times), dependency on cloud-free conditions for optical imagery, and substantial operational costs ($10,000-$50,000 per month for satellite data subscriptions). The authors identified the need for complementary real-time, localized surveillance systems that can operate autonomously without continuous satellite connectivity. The proposed buoy network addresses this gap through edge intelligence and decentralized architecture, providing real-time detection capabilities with sub-2-second alert latency independent of satellite infrastructure.
+[052] Baek et al. [4] developed a structure-guided global and local attention transformer for image inpainting of obscured ships in maritime surveillance imagery. While their attention mechanism approach demonstrates state-of-the-art performance for visual occlusion handling, it operates on post-processed imagery rather than real-time sensor data. The proposed system adopts gradient-boosted ensemble learning (XGBoost) for multi-modal sensor fusion, combining GPS, IMU, and ultrasonic features into a unified binary classifier for boundary violation detection—a computationally efficient and interpretable approach to multi-sensor decision-making in maritime IoT systems.
+[053] IV. INDIAN FISHERMAN ALERT SYSTEMS
+[054] Sriram et al. [8] developed MarineServe, an IoT-based AI-enabled multi-purpose real-time alerting system for fishing boats deployed in Indian waters. The system provides GPS-based maritime boundary alerts, weather warnings, and emergency SOS functionality using GSM communication. Their field trials with 50 fishing vessels demonstrated 87% user acceptance but revealed significant limitations: (1) recurring GSM communication costs (₹300-500 per month per vessel), (2) dependency on cellular network coverage (unavailable beyond 20-30 km from shore), and (3) high false alarm rates (23%) due to GPS drift and simple threshold-based geofencing without intelligent filtering. The authors identified the need for cost-effective, infrastructure-independent communication and intelligent anomaly detection to reduce false alarms.
+[055] Varghese et al. [9] implemented an Arduino-based maritime border alert system for fishermen using GPS modules and GSM communication. Their system triggers alerts when vessels cross predefined boundary coordinates, providing a low-cost solution (₹2,500 per unit) for basic geofencing. However, the system lacks vessel detection capabilities—it only monitors the position of the vessel on which it is installed, not approaching vessels. Additionally, the threshold-based alerting mechanism (simple distance comparison) generates frequent false positives during GPS signal degradation or multipath interference in coastal areas. The proposed buoy network addresses these limitations by deploying sensors at boundary locations to detect approaching vessels rather than relying on vessel-mounted systems.
+[056] Mythily et al. [10] presented an IoT-based fisherman border alert and weather alert security system combining GPS boundary monitoring with real-time weather data integration. Their system demonstrated the importance of multi-parameter alerting (boundary + weather) for fisherman safety. However, the architecture relies entirely on cloud-based processing with continuous GSM data transmission, resulting in high power consumption (battery life <12 hours) and communication costs. The proposed system employs edge intelligence to minimize data transmission and achieve >72-hour battery autonomy with solar charging.
+[057] Manikandan et al. [11] developed Coastal Guard, a system for enhancing maritime border security through real-time surveillance and predictive alerts. Their work incorporated machine learning for collision avoidance and route prediction but maintained GPS-only sensing and GSM communication. The authors achieved 82% accuracy for boundary violation prediction but noted that the system lacks explainability—operators receive alerts without understanding the underlying reasoning, leading to alert fatigue and reduced trust. The proposed system addresses this through SHAP-based explainable AI, providing per-sensor contribution analysis and natural language explanations for each alert.
+[058] V. RESEARCH GAPS AND PROPOSED CONTRIBUTIONS
+[059] The literature review reveals several critical research gaps:
+[060] Vessel Detection vs. Self-Monitoring: Existing fisherman alert systems [8]-[11] monitor the vessel's own position rather than detecting approaching vessels, providing reactive rather than proactive boundary monitoring.
+[061] Communication Costs: All reviewed Indian systems [8]-[11] rely on GSM/satellite communication with recurring monthly costs (₹200-1000 per vessel), limiting scalability for large-scale deployments.
+[062] Single-Sensor Limitations: Current boundary alert systems predominantly use GPS-only sensing [8]-[11], resulting in high false alarm rates (15-25%) due to GPS drift, multipath interference, and lack of intelligent filtering.
+[063] Lack of Explainability: Existing maritime surveillance systems [2], [3], [8]-[11] provide black-box alerts without transparent reasoning, reducing operator trust and hindering effective decision-making.
+[064] Novel Sensor Modality: While wave buoy analogy research [1] uses ship IMUs for sea state estimation, no existing work employs stationary buoy IMUs for external vessel wake detection through anomaly analysis.
+[065] The proposed autonomous smart buoy network addresses these gaps through five novel contributions: (1) Inverse Wave Buoy Analogy for wake-based vessel detection, (2) WakeNet XGBoost classifier for low-cost MEMS IMU-based disturbance classification into four categories, (3) XGBoost-based multi-sensor fusion (FusionNet) combining ten sensor streams for binary boundary violation detection, (4) SHAP TreeExplainer-based explainable AI for transparent, per-sensor-modality alert generation, and (5) LoRa mesh networking for zero-cost communication.This represents a paradigm shift from vessel-mounted, GPS-only, reactive systems to boundary-deployed, multi-sensor, proactive surveillance with explainable autonomous decision-making.
+[066] This literature survey establishes that while significant research exists in maritime surveillance, smart buoy platforms, and fisherman alert systems, no existing work combines stationary buoy-based IMU wake detection, XGBoost-based multi-sensor fusion, and SHAP explainable AI for maritime boundary monitoring. The proposed system synthesizes insights from wave buoy analogy research [1], AI maritime surveillance [2]-[4], IoT buoy platforms [5]-[7], and Indian fisherman systems [8]-[11] while introducing novel contributions that address identified limitations in cost, scalability, detection methodology, and explainability.
+[067] SYSTEM OVERVIEW
+[068] The proposed autonomous smart buoy network employs a three-layer distributed architecture designed for scalable, cost-effective maritime boundary monitoring. Fig. 1 showcases the system architecture diagram. The system architecture comprises:
+[069] (1) Buoy Layer – autonomous sensor nodes deployed at maritime boundaries performing edge intelligence and local data processing
+[070] (2) Communication Layer – LoRa mesh network enabling decentralized, long-range data transmission without infrastructure dependency
+[071] (3) Ground Control Layer – shore-based station executing machine learning inference, risk assessment, and real-time visualization. This hierarchical design enables autonomous operation with intelligent decision-making distributed across edge devices and centralized processing.
+[072] Fig. 1: System Architecture Diagram
+[073] LAYER 1: BUOY NODE ARCHITECTURE
+[074] A. Hardware Components
+[075] Each autonomous buoy node integrates twelve hardware components organized into four functional subsystems:
+[076] Sensing Subsystem
+[077] GPS Module (Neo-6M/Neo-M8N): Provides absolute position (latitude, longitude), velocity, and heading information at 1 Hz update rate with 2.5m CEP accuracy. Enables geofencing calculations to determine proximity to maritime boundary zones.
+[078] IMU Sensor (MPU6050): 6-axis MEMS inertial measurement unit capturing 3-axis acceleration (±2g range) and 3-axis gyroscope (±250°/s range) data at 100 Hz sampling rate. Primary sensor for novel wake pattern detection through motion analysis.
+[079] Ultrasonic Sensor (JSN-SR04T): Waterproof proximity sensor measuring distance to objects in 0.25m-4.5m range at 10 Hz sampling rate. Provides direct vessel proximity confirmation and range estimation.
+[080] Processing Subsystem
+[081] ESP32 Microcontroller: Dual-core 240 MHz processor with 520 KB SRAM and 4 MB Flash memory. Executes edge intelligence algorithms including sensor data buffering, feature extraction, geofence validation, and power management. Supports deep sleep mode (10 µA consumption) for battery conservation.
+[082] Communication Subsystem
+[083] LoRa Module (SX1278): 433 MHz ISM band transceiver providing 2-5 km communication range per hop with spreading factor 7-12 configurability. Enables mesh networking with automatic routing and multi-hop relay capabilities.
+[084] Power Subsystem
+[085] Solar Panel (6V, 1-3W): Photovoltaic energy harvesting during daylight hours.
+[086] Battery (18650 Li-ion, 3.7V, 3000 mAh): Energy storage providing >72-hour autonomy under typical operation (with solar charging).
+[087] Charge Controller (TP4056/CN3065): Maximum Power Point Tracking (MPPT) solar charging with overcharge/over-discharge protection.
+[088] Voltage Regulator (Buck/Boost): Stable 5V output from 3.7V battery input for ESP32 and sensor operation.
+[089] B. Edge Intelligence Processing
+[090] The ESP32 microcontroller executes a five-stage edge processing pipeline to enable autonomous decision-making at the buoy level.
+[091] 1. Sensor Data Acquisition:
+[092] The first stage acquires sensor data at predetermined sampling rates optimized for each sensor modality:
+[093] GPS module:
+[094] It provides position, speed, and heading information at 1 Hz (one sample per second), which is sufficient for tracking buoy location and calculating boundary proximity.
+[095] IMU sensor:
+[096] The IMU sensor samples motion data at 100 Hz primarily across three accelerometer axes (accel_x, accel_y, accel_z), with three-axis gyroscope data captured at hardware level but the current ML pipeline utilises accelerometer features for classification.
+[097] Ultrasonic sensor:
+[098] It captures 10 distance measurements per second to detect approaching vessels with adequate temporal resolution.
+[099] This multi-rate sampling strategy balances temporal resolution requirements with computational constraints and power consumption.
+[100] 2. Feature Extraction
+[101] The second stage performs feature extraction on the acquired sensor data to reduce dimensionality and extract salient information for transmission and analysis:
+[102] GPS Features:
+[103] • The system calculates the distance to the predefined maritime boundary using the Haversine formula for great-circle distance computation.
+[104] • Velocity and heading vectors are extracted from the GPS data stream.
+[105] • The time to boundary crossing is estimated based on current trajectory and speed.
+[106] IMU Features:
+[107] • Statistical features including mean, standard deviation, minimum, and maximum values are computed for each axis to characterize motion intensity.
+[108] • Frequency-domain analysis employs Fast Fourier Transform (FFT) to identify dominant oscillation frequencies that distinguish periodic ocean waves (0.05-0.2 Hz) from impulsive boat wakes (0.3-1.0 Hz).
+[109] • Pattern recognition algorithms detect sudden acceleration spikes characteristic of wake signatures.
+[110] • Temporal features capture the rate of change and jerk (derivative of acceleration) to quantify motion dynamics.
+[111] Ultrasonic Features:
+[112] • The minimum distance detected within the one-second sampling window is recorded.
+[113] • The rate of approach is calculated as the temporal derivative of distance measurements.
+[114] • Detection confidence is derived from signal strength and echo quality metrics.
+[115] 3. Geofence Validation
+[116] The third stage implements geofence validation to enable intelligent power management based on proximity to the maritime boundary:
+[117] • The system evaluates the calculated distance to the maritime boundary and executes conditional logic for power optimization.
+[118] • If the distance exceeds 500 meters, the buoy is considered to be in a safe zone and the ESP32 enters deep sleep mode for 60 seconds to conserve battery power, reducing current consumption from approximately 240 mA to 10 µA.
+[119] • If the distance is less than 500 meters indicating proximity to the boundary, the system maintains active operation, increases sampling priority, and prepares for potential alert conditions by pre-allocating memory buffers and initializing communication protocols.
+[120] 4. Data Packetization
+[121] The fourth stage performs data packetization to prepare sensor information for LoRa transmission in a structured format:
+[122] • A header section is constructed containing the unique node identifier (2 bytes), Unix timestamp (4 bytes), current battery level as a percentage (1 byte), and received signal strength indicator or RSSI (1 byte).
+[123] • The GPS payload includes latitude, longitude, speed, heading, and calculated boundary distance (20 bytes total).
+[124] • The IMU payload contains either the complete raw buffer of 600 values for detailed analysis or a compressed representation of 12 extracted features for bandwidth efficiency.
+[125] • The ultrasonic payload includes minimum detected distance and approach rate (8 bytes).
+[126] • A footer containing a cyclic redundancy check (CRC) checksum is appended for error detection during wireless transmission.
+[127] 5. Transmission Decision Logic
+[128] The fifth and final stage implements transmission decision logic to optimize communication bandwidth and power consumption:
+[129] • The system transmits the constructed packet via LoRa mesh network when the boundary distance falls below 500 meters, indicating proximity-based alert conditions.
+[130] • Transmission occurs when the IMU pattern recognition algorithm detects anomalous acceleration signatures consistent with boat wake patterns.
+[131] • Packets are sent when the ultrasonic sensor detects an object within 3 meters range, confirming vessel presence.
+[132] • Periodic heartbeat transmissions occur every 5 minutes for system health monitoring and network connectivity verification even in the absence of alert conditions.
+[133] • This conditional transmission strategy reduces average power consumption by minimizing unnecessary radio transmissions while ensuring timely alert propagation and maintaining network awareness of buoy operational status.
+[134] LAYER 2: COMMUNICATION ARCHITECTURE
+[135] A. LoRa Mesh Network Topology
+[136] The communication layer implements a self-organizing mesh network where each buoy node functions as both endpoint and relay.
+[137] 1. Network Configuration
+[138] The LoRa network is configured with the following technical parameters:
+[139] • The system operates on 433 MHz frequency, which is a license-free ISM band in India, eliminating spectrum licensing costs.
+[140] • The bandwidth is set to 125 kHz to balance data rate and range performance.
+[141] • The spreading factor is adaptive (7-12) and adjusts automatically based on distance and link quality to optimize communication reliability.
+[142] • The coding rate is configured at 4/5 to provide error correction capabilities while maintaining reasonable data throughput.
+[143] • The transmission power is set to 20 dBm (100 mW), which is the maximum allowed power for license-free operation.
+[144] • The communication range achieves 2-5 km per hop under line-of-sight conditions over water.
+[145] 2. Mesh Routing Protocol
+[146] The mesh routing protocol enables intelligent packet forwarding across the buoy network:
+[147] • When a buoy receives a packet, it first checks the destination address to determine the appropriate action.
+[148] • If the destination address matches the buoy's own identifier, the packet is processed locally and the data is extracted.
+[149] • If the destination is the Ground Control Station (GCS), the buoy consults its routing table to identify the best path based on RSSI and hop count metrics.
+[150] • The packet is then relayed to the next hop in the optimal path, and the RSSI and hop count fields are updated to reflect the current transmission.
+[151] • If the destination address does not match any known route, the packet is discarded to prevent unnecessary network congestion.
+[152] 3. Advantages of Mesh Topology
+[153] The mesh network architecture provides several critical advantages for maritime deployment:
+[154] • Redundancy: Multiple communication paths to the GCS eliminate single points of failure, ensuring that data reaches the shore station even if individual buoys experience hardware failures or communication disruptions.
+[155] • Extended Range: Multi-hop relay capability enables coverage beyond the single-hop communication limit, allowing the network to span distances of 10-20 km or more depending on buoy spacing.
+[156] • Self-Healing: The network automatically reconfigures routing paths if an intermediate node fails, maintaining connectivity without manual intervention.
+[157] • Scalability: New buoys integrate automatically through neighbor discovery protocols, allowing seamless network expansion without reconfiguration of existing nodes.
+[158] B. Data Transmission Protocol
+[159] 1. Packet Structure
+[160] The LoRa transmission protocol employs a structured packet format with a maximum size of 255 bytes per packet:
+[161] Header Section (10 bytes):
+[162] • The node identifier (2 bytes) uniquely identifies the source buoy in the network.
+[163] • The Unix timestamp (4 bytes) records the exact time of data acquisition for temporal correlation.
+[164] • The packet type field (1 byte) indicates whether the packet contains regular data, an alert, a heartbeat, or an acknowledgment.
+[165] • The battery level (1 byte) reports the current battery charge as a percentage (0-100%).
+[166] • The RSSI value (1 byte) indicates the received signal strength from the previous hop.
+[167] • The hop count (1 byte) tracks the number of relay transmissions from source to destination.
+[168] Payload Section (Up to 240 bytes):
+[169] • GPS data occupies 20 bytes and includes latitude, longitude, speed, heading, and boundary distance.
+[170] • IMU features consume 48 bytes for extracted features or are transmitted as chunked raw buffers if detailed waveform analysis is required.
+[171] • Ultrasonic data uses 8 bytes to encode minimum distance and approach rate.
+[172] • The remaining 164 bytes are reserved for future expansion to accommodate additional sensors or enhanced feature sets.
+[173] Footer Section (5 bytes):
+[174] • A cyclic redundancy check (CRC) checksum is appended to enable error detection during wireless transmission, ensuring data integrity across the mesh network.
+[175] LAYER 3: GROUND CONTROL STATION (GCS)
+[176] A. Hardware Configuration
+[177] Computer: PC with multi-core CPU, 8+ GB RAM
+[178] LoRa Receiver: USB-to-LoRa adapter (SX1278) for packet reception
+[179] Software stack: Python 3.14 with FastAPI framework (uvicorn ASGI server), XGBoost 3.x, SHAP, pandas, numpy, and scikit-learn libraries. No GPU acceleration required — XGBoost ensemble models train in under 30 seconds on CPU for the 1,000-sample dataset.
+[180] B. Machine Learning Pipeline
+[181] The Ground Control Station executes a three-stage machine learning pipeline for vessel detection, boundary violation assessment, and explainable alert generation. All models are trained at server startup on the buoy_enhanced_dataset.csv dataset containing 1,000 timestamped samples, and inference results are batch pre-computed for all rows prior to streaming, ensuring zero-latency response during live dashboard operation.
+[182] 1. WakeNet (XGBoost 4-Class Disturbance Classifier) :
+[183] The first stage employs an XGBoost gradient-boosted ensemble classifier to identify the type of physical disturbance detected by the buoy's motion and proximity sensors.
+[184] Input Specification:
+[185] WakeNet receives five sensor features per sample: three-axis accelerometer readings (accel_x, accel_y, accel_z), wave height (wave_height), and ultrasonic proximity distance (distance_m). These features capture the physical motion signature of the water surface and the proximity of any detected object.
+[186] Model Configuration:
+[187] The XGBClassifier is configured with the following hyperparameters: number of estimators = 80 gradient-boosted trees, maximum tree depth = 4, learning rate = 0.1, subsample ratio = 0.8, column subsampling ratio per tree = 0.8, evaluation metric = multiclass log-loss (mlogloss), random seed = 42, and parallel processing across all available CPU cores (n_jobs = −1).
+[188] Output Classes:
+[189] WakeNet classifies each sample into one of four disturbance categories:
+[190] Class 0 — Normal Sea State: Periodic wave oscillations within expected parameters; no anomalous motion detected.
+[191] Class 1 — Boat Wake: Impulsive acceleration disturbance characteristic of vessel propulsion and displacement, with elevated wave height.
+[192] Class 2 — Debris or Marine Life: Irregular, non-periodic motion spikes caused by floating objects or marine organisms approaching the buoy.
+[193] Class 3 — Sensor Noise: High-frequency, low-amplitude artifacts originating from sensor electronics or environmental electromagnetic interference.
+[194] Training:
+[195] The model is fit on all 1,000 samples of the dataset at GCS startup using the wake_class column as the target label. No train-test split is applied at inference time; the model is trained on the full dataset to maximize pattern coverage for the streaming simulation. Training completes in under five seconds on a standard CPU.
+[196] 2. FusionNet (XGBoost Binary Boundary Violation Classifier) :
+[197] The second stage fuses all available sensor streams into a unified binary classifier to determine whether a boundary violation has occurred.
+[198] Input Specification:
+[199] FusionNet receives ten features per sample, encompassing all major sensor modalities: accelerometer data (accel_x, accel_y, accel_z), wave height (wave_height), ultrasonic distance (distance_m), vessel speed (speed), LoRa received signal strength indicator (rssi), LoRa signal-to-noise ratio (snr), and GPS coordinates (latitude, longitude).
+[200] Model Configuration:
+[201] The XGBClassifier is configured identically to WakeNet: 80 estimators, maximum tree depth = 4, learning rate = 0.1, subsample = 0.8, column subsampling = 0.8, evaluation metric = binary log-loss (logloss), random seed = 42, and full CPU parallelism.
+[202] Output:
+[203] FusionNet produces a binary classification: 0 (Normal — no boundary violation) or 1 (Violation — unauthorized vessel intrusion detected), along with a calibrated probability score for the positive class used as the alert confidence value.
+[204] Training:
+[205] The model is fit on all 1,000 samples using the boundary_status column as the target label, completing in under five seconds on CPU at server startup.
+[206] 3. Combined Alert Logic :
+[207] The outputs of WakeNet and FusionNet are combined through a deterministic priority-based decision rule to produce the final alert level and confidence score for each sample:
+[208] If FusionNet predicts boundary_status = 1: alert level is set to VIOLATION and confidence is set to the FusionNet probability for class 1.
+[209] Else if WakeNet predicts wake_class = 1 (Boat Wake): alert level is WARNING and confidence is the WakeNet probability for class 1.
+[210] Else if WakeNet predicts wake_class = 2 (Debris): alert level is WARNING and confidence is the WakeNet probability for class 2 multiplied by a dampening factor of 0.85.
+[211] Else if WakeNet predicts wake_class = 3 (Sensor Noise): alert level is WARNING and confidence is the WakeNet probability for class 3 multiplied by a dampening factor of 0.55 to reflect reduced reliability.
+[212] Otherwise: alert level is SAFE and confidence is the FusionNet probability for class 0.
+[213] This two-model cascade ensures that confirmed boundary crossings (FusionNet) take highest priority, while suspicious motion patterns detected by WakeNet generate precautionary warnings.
+[214] 3. ExplainNet (SHAP TreeExplainer) :
+[215] The third stage generates human-interpretable explanations for every alert decision using SHAP (SHapley Additive exPlanations), providing transparency into which sensors drove each classification outcome.
+[216] Implementation:
+[217] A SHAP TreeExplainer is instantiated on the trained FusionNet XGBoost model. Since TreeExplainer computes exact Shapley values using the tree structure without approximation, explanations are both mathematically rigorous and computationally fast.
+[218] Batch Pre-computation:
+[219] Rather than computing SHAP values on demand during streaming, the system batch-computes SHAP values for all 1,000 dataset rows at server startup. This eliminates any inference latency during live WebSocket streaming and ensures explanations are available instantly for every sample.
+[220] Sensor Contribution Grouping:
+[221] Individual feature-level SHAP magnitudes are aggregated into three sensor modality groups to produce intuitive per-sensor contribution percentages:
+[222] IMU contribution: sum of absolute SHAP values for accel_x, accel_y, and accel_z
+[223] Ultrasonic contribution: absolute SHAP value for distance_m
+[224] GPS contribution: sum of absolute SHAP values for latitude, longitude, and speed
+[225] The three group magnitudes are normalised to sum to 1.0 and expressed as percentage contributions in the dashboard.
+[226] Natural Language Explanation Generation:
+[227] A rule-based template engine generates a human-readable explanation string for each alert based on the alert level, wake class, key sensor readings, and dominant sensor modality derived from SHAP contributions. Example outputs:
+[228] VIOLATION: "Vessel intrusion detected. Boat wake amplitude 0.312g, object at 0.38m. Wave height elevated to 1.14m. Primary sensor: IMU (68%)."
+[229] WARNING (Boat Wake): "Boat wake pattern detected (0.275g amplitude). Object at 1.20m. Wave height 0.79m. Confidence: 84%."
+[230] WARNING (Debris): "Debris or marine life detected. Irregular motion 0.198g. Distance 2.05m."
+[231] WARNING (Sensor Noise): "Sensor noise spike (0.431g). Filtering applied. Low-confidence event."
+[232] SAFE: "Normal Sea state. Wave height 0.42m. Distance clear at 3.65m. No anomalies detected."
+[233] These pre-computed results — alert level, confidence score, sensor contribution percentages, and natural language explanation — are packaged per sample and streamed to the web dashboard at one-second intervals via the FastAPI WebSocket endpoint.
+[234] C. Web Dashboard
+[235] C. Web Dashboard
+[236] The web-based dashboard provides real-time visualization and system monitoring capabilities, receiving live inference results from the GCS backend via WebSocket and rendering them through an interactive maritime monitoring interface.
+[237] 1. Technology Stack
+[238] The dashboard is implemented using the following modern web technologies:
+[239] The backend employs the Python FastAPI framework running on uvicorn ASGI server (port 8080) to implement a WebSocket endpoint for real-time data streaming and a REST health-check endpoint. The server maintains a persistent set of connected WebSocket clients and broadcasts one inference result per second to all active connections.
+[240] The frontend is built with React 18 and TypeScript, bundled using the Vite development toolchain running on port 5173. The component architecture uses functional React components with hooks for state management and real-time data updates.
+[241] The react-leaflet library wrapping Leaflet.js with OpenStreetMap tiles provides the interactive GIS mapping functionality for buoy position visualization.
+[242] The Recharts library enables real-time sensor data visualization through dynamic line charts for IMU waveform and ultrasonic distance time-series data.
+[243] Native browser WebSocket API facilitates real-time bidirectional communication between the FastAPI backend and the React frontend, with the client connecting to ws://localhost:8080/ws and receiving one JSON message per second containing the full inference payload.
+[244] The shadcn/ui component library built on Radix UI primitives, styled with Tailwind CSS, provides the card panels, badges, progress bars, and table components used throughout the dashboard interface.
+[245] 2. Dashboard Components
+[246] The dashboard interface comprises four primary functional components displayed within a persistent sidebar navigation layout:
+[247] GIS Map Panel: Displays the positions of five buoy nodes — BUOY_001 through BUOY_005 — as colour-coded markers on an interactive Leaflet map centred on the Chennai Coast Region. Marker colours reflect real-time status: green for SAFE, amber for WARNING, and red for VIOLATION. BUOY_001 receives live ML inference data streamed from the backend; BUOY_002 through BUOY_005 reflect simulated states to demonstrate fleet-scale monitoring. The map panel includes a colour legend and buoy identifier labels.
+[248] Alert Panel: Displays a real-time scrolling list of VIOLATION and WARNING events as they are streamed from the backend. Each alert card shows the alert level badge (VIOLATION in red, WARNING in amber), buoy identifier, GPS coordinates, timestamp, ML confidence score as a percentage, and a natural language explanation generated by ExplainNet accessible via an expandable "Why This Alert" disclosure. Each alert provides two action buttons — Acknowledge (to mark the alert as reviewed) and Dispatch (to initiate a patrol response). The header displays a live count of new unacknowledged alerts.
+[249] Sensors Panel: Presents two real-time Recharts line charts updating each second as new WebSocket data arrives. The IMU Waveform chart plots accel_x values over time to visualise motion disturbance patterns. The Ultrasonic Distance chart plots distance_m values over time to show proximity changes. Below the charts, a System Health panel displays three circular gauge indicators showing current battery percentage, solar power generation in watts, and LoRa RSSI signal strength in dBm for BUOY_001.
+[250] Fleet Status Panel: Presents a tabular overview of all five buoy nodes with the following columns per row: Buoy ID, Status badge (SAFE / WARNING / VIOLATION), Battery percentage with a colour-coded horizontal progress bar, GPS coordinates (latitude and longitude), and Signal strength in dBm. The table updates in real time as WebSocket messages arrive for BUOY_001.
+[251] The header bar displayed across all panels shows the system title "Smart Buoy Maritime Monitoring — ML-Powered Intrusion Detection", total active buoy count, live alert count with notification badge, and a green "Connected" indicator reflecting active WebSocket connectivity to the backend.
+[252] V. COMPLETE DATA FLOW PIPELINE
+[253] The end-to-end data flow from sensor data ingestion to alert visualization comprises five sequential stages. In the current software prototype, Stages 1 through 3 are simulated via a pre-recorded structured dataset; Stages 4 and 5 are fully implemented and operational.
+[254] 1. Data Ingestion (Server Startup)
+[255] At GCS server startup, the FastAPI backend loads the buoy_enhanced_dataset.csv file from disk into memory as a pandas DataFrame. The dataset contains 1,000 timestamped rows recorded at one-minute intervals across 16 columns, representing a continuous 16.6-hour monitoring session. Each row contains a synchronized snapshot of all sensor modalities: GPS position (latitude, longitude, speed, heading), IMU accelerometer readings (accel_x, accel_y, accel_z), wave height, ultrasonic proximity distance (distance_m), LoRa link quality metrics (rssi, snr), power system state (battery_pct, solar_w), and the ground-truth classification labels (boundary_status, wake_class). In the target hardware deployment, this stage is replaced by live LoRa packet reception from the physical buoy mesh network at the GCS LoRa receiver.
+[256] 2. Model Training (Server Startup)
+[257] Immediately following data ingestion, the backend executes the train_and_precompute() function, which trains both XGBoost classifiers sequentially on the full 1,000-row dataset:
+[258] WakeNet is fit on the five IMU and proximity features (accel_x, accel_y, accel_z, wave_height, distance_m) against the four-class wake_class target label. Training completes in under five seconds on CPU and achieves greater than 97% training accuracy. Training accuracy is printed to the server console at startup.
+[259] FusionNet is subsequently fit on all ten sensor features (accel_x, accel_y, accel_z, wave_height, distance_m, speed, rssi, snr, latitude, longitude) against the binary boundary_status target label. Training likewise completes in under five seconds and achieves greater than 98% training accuracy.
+[260] 3. Batch Inference and SHAP Pre-computation (Server Startup)
+[261] Immediately following model training, the system batch-computes inference results and SHAP explanations for every row in the dataset before any client connects. The following steps are executed for all 1,000 samples:
+[262] WakeNet predict_proba() generates a 1,000 × 4 probability matrix for the four disturbance classes.
+[263] FusionNet predict_proba() generates a 1,000 × 2 probability matrix for the safe and violation classes.
+[264] A SHAP TreeExplainer is instantiated on the trained FusionNet model and shap_values() is called on the full 1,000-row feature matrix, producing a 1,000 × 10 matrix of exact Shapley values.
+[265] The alert level and confidence score for each row are determined via the combined priority-based decision rule (FusionNet → WakeNet → SAFE cascade) described in Section IV.B.
+[266] SHAP magnitudes are aggregated into IMU, Ultrasonic, and GPS modality groups and normalised to percentage contributions.
+[267] A natural language explanation string is generated for each row based on alert level, dominant sensor, key sensor readings, and confidence value.
+[268] All 1,000 pre-computed result dictionaries are stored in memory as a list indexed by row number, eliminating any inference cost during the live streaming phase.
+[269] 4. WebSocket Streaming (Continuous Operation)
+[270] An asyncio background task begins executing immediately at server startup, cycling through the 1,000 pre-computed results in order and broadcasting one JSON payload per second to all connected WebSocket clients. The FastAPI WebSocket endpoint is exposed at ws://localhost:8080/ws.
+[271] Each broadcast message is a JSON object containing: message type identifier, buoy ID (BUOY_001), timestamp from the dataset row, GPS payload (latitude, longitude, speed), IMU payload (accel_x, accel_y, accel_z), ultrasonic payload (distance_m), battery percentage, RSSI value, alert level (SAFE / WARNING / VIOLATION), confidence score (0.0–1.0), sensor contribution percentages (imu, ultrasonic, gps), and the natural language explanation string.
+[272] When the stream reaches row 1,000, it cycles back to row 0, providing continuous operation for as long as clients remain connected. New clients joining mid-stream receive data from the current position in the cycling sequence. Disconnected clients are automatically removed from the active client set.
+[273] 5. Dashboard Rendering and Alert Visualization (Per Message, ~0ms rendering latency)
+[274] Upon receipt of each WebSocket message, the React frontend deserialises the JSON payload and updates the following dashboard components in a single re-render cycle:
+[275] The GIS map marker for BUOY_001 reflects the current alert level colour (green for SAFE, amber for WARNING, red for VIOLATION) based on the incoming level field.
+[276] If the incoming level is WARNING or VIOLATION, a new alert card is prepended to the Alert Panel with the buoy ID, GPS coordinates, timestamp, confidence percentage, explanation text, and Acknowledge and Dispatch action buttons. The alert count badge in the header is incremented.
+[277] The IMU Waveform chart appends the new accel_x value as the latest data point, maintaining a rolling time-series window.
+[278] The Ultrasonic Distance chart appends the new distance_m value as the latest data point.
+[279] The System Health panel updates the battery percentage gauge, solar wattage gauge, and RSSI gauge with the values from the incoming message.
+[280] The Fleet Status table updates the BUOY_001 row with the current status badge, battery percentage bar, GPS coordinates, and signal strength.
+[281] Total End-to-End Latency: Startup training and batch pre-computation complete in under 30 seconds. Once streaming begins, each sample is delivered to the dashboard with a fixed one-second streaming interval. Dashboard rendering latency is sub-millisecond, resulting in a total display update latency of one second per sample from stream broadcast to visual update.
+[282] RESULTS
+[283] A. Dataset Acquisition and Structure
+[284] Fig. 1 presents the hardware implementation of the smart buoy node prototype, showing the assembled enclosure integrating the GPS module, MPU6050 IMU, JSN-SR04T waterproof ultrasonic sensor, SX1278 LoRa transceiver, ESP32 microcontroller, and the solar battery management system. The prototype validates the feasibility of compact multi-sensor integration within a deployable marine-grade enclosure.
+[285] Fig. 1. Hardware Implementation of the Smart Buoy Node
+[286] Fig. 2 presents the acquired dataset used for training and evaluating the machine learning pipeline. The buoy_enhanced_dataset.csv comprises 1,000 timestamped rows collected at one-minute intervals across a 16.6-hour monitoring session simulating continuous buoy deployment on the Chennai Coast Region. Each row contains 16 columns capturing a synchronized snapshot of all sensor modalities: timestamp, GPS position (latitude, longitude), vessel speed, heading, LoRa link quality (rssi, snr), three-axis IMU accelerometer readings (accel_x, accel_y, accel_z), wave height (wave_height), ultrasonic proximity distance (distance_m), power system state (battery_pct, solar_w), and the ground-truth classification labels (boundary_status, wake_class). The dataset contains 161 boundary violation events (16.1%) and 839 normal readings (83.9%), reflecting a realistic class imbalance representative of operational maritime monitoring. For wake classification, the dataset contains 774 normal sea state samples (77.4%), 161 boat wake events (16.1%), 40 debris or marine life events (4.0%), and 25 sensor noise events (2.5%).
+[287] Fig. 2. Acquired Dataset from the hardware
+[288] Fig. 3. Visualizations for the class distribution for the dataset
+[289] Fig. 4 presents the complete 1,000-minute multi-sensor timeline of the buoy dataset, spanning a 16.6-hour monitoring window from 10:00 AM. The dark red shaded bands overlaid across all four subplots mark the 161 ground-truth boundary violation events distributed across the session, providing a direct visual correlation between sensor behaviour and intrusion activity. The IMU subplot (top) shows accel_x and accel_y oscillating in the ±0.2–0.4g range throughout the session. During shaded violation windows, amplitude modulation is visible as vessel wakes perturb the buoy's motion. The wave height subplot (second) displays the most visually striking correlation — wave height rises sharply to 1.0–1.3m during every violation event, falling back to baseline (0.2–0.4m) during normal sea state periods, confirming wave_height as a strong indicator of vessel intrusion. The ultrasonic distance subplot (third) exhibits deep downward spikes — dropping from the nominal 3.5–4.5m range to near-zero — precisely at violation timestamps, directly reflecting vessel proximity to the buoy's sensing range. The battery level subplot (bottom) demonstrates the solar charging behaviour of the power subsystem: the battery charges from 85% to 100% during the first 400 minutes of daylight operation, sustaining at capacity throughout peak hours before exhibiting a gradual discharge trend in the later period, validating the greater than 72-hour solar autonomy design target.
+[290] Fig. 4. Full 1,000-Minute Multi-Sensor Timeline of the Smart Buoy Dataset
+[291] B. WakeNet Classification Results
+[292] Table I presents the per-class precision, recall, and F1-score achieved by WakeNet on the 1,000-sample dataset.
+[293] Table I: WakeNet 4-Class Classification Performance
+[294] WakeNet achieves a training accuracy of 99.90% with a macro F1-score of 0.9918 and a 5-fold cross-validation accuracy of 98.40% ± 0.73%, confirming strong generalisation across unseen data folds.Fig. 4 presents the WakeNet confusion matrix. Of 1,000 samples, only one misclassification was recorded — one Sensor Noise sample predicted as Debris — corresponding to a total error rate of 0.10%.
+[295] Fig. 4: WakeNet 4-Class Wake Classification Results.
+[296] Feature importance analysis reveals that distance_m (ultrasonic proximity sensor) is the dominant feature at 62.5% importance, followed by wave_height at 24.9%. The three IMU accelerometer axes (accel_x, accel_y, accel_z) contribute 3.7%, 6.0%, and 2.9% respectively, indicating that vessel proximity and wave disturbance are the primary discriminators for wake-type classification in this dataset.
+[297] C. FusionNet Boundary Violation Detection Results
+[298] Fig. 5 presents FusionNet's binary classification performance for boundary violation detection across all 10 sensor features.
+[299] Fig. 5.  FusionNet Binary Classification Performance
+[300] FusionNet achieves a training accuracy of 99.90%, a macro F1-score of 0.9981, a ROC-AUC score of 1.0000, and a 5-fold cross-validation accuracy of 99.60% ± 0.49%. The ROC-AUC of 1.0000 indicates perfect discrimination between normal and violation classes across all probability thresholds on the training set, with the 5-fold CV score confirming robust generalisation.
+[301] Table IV presents the FusionNet confusion matrix. Of 161 actual violation events, 160 were correctly classified (99.38% recall). Only one violation sample was misclassified as normal, yielding a false negative rate of 0.62%.
+[302] Fig. 6. FusionNet Boundary Violation Detection Results.
+[303] Fig. 7 presents the global feature importance for FusionNet computed using SHAP (SHapley Additive exPlanations) mean absolute values aggregated across all 1,000 dataset samples. Unlike tree-based gain scores, SHAP mean |value| directly quantifies the average magnitude of each feature's contribution to the model output, making it a model-theoretically grounded measure of global feature relevance. The result confirms a strongly concentrated importance profile: distance_m (ultrasonic proximity sensor) dominates with a mean |SHAP| of approximately 4.0, followed by wave_height at approximately 2.8. Together, these two features account for the overwhelming majority of the model's boundary violation discrimination capacity, corroborating the physical intuition that vessel intrusion is most directly manifested as a proximity drop and a wave height elevation. The three IMU accelerometer axes (accel_y, accel_x, accel_z) and the vessel speed feature each contribute marginally, serving as corroborating evidence when proximity and wave signals are ambiguous. GPS coordinates (latitude, longitude) and LoRa signal quality metrics (rssi, snr) exhibit near-zero SHAP contributions, indicating that in the current dataset, spatial position and communication link quality are not predictive of boundary status — consistent with the dataset's fixed-buoy deployment scenario where all readings originate from the same geographic position. This SHAP analysis validates the multi-sensor fusion design: while ten features are fused, the model has autonomously learned to weight the two physically most meaningful sensors most heavily, achieving high accuracy with an interpretable and physically grounded decision structure.
+[304] Fig. 7. Global Feature Importance for FusionNet derived from SHAP mean absolute values across all 1,000 samples.
+[305] D. System Integration Results
+[306] The FastAPI backend successfully loads the 1,000-row dataset, trains both XGBoost models, and batch pre-computes all SHAP explanations at startup in under 30 seconds on a standard CPU, with no GPU requirement. Following startup, the WebSocket streaming loop broadcasts one inference result per second to all connected React dashboard clients. The dashboard shown in fig. 3, correctly renders live alert cards with confidence scores and natural language explanations, updates the GIS map marker colour in real time, and refreshes IMU waveform, ultrasonic distance, and system health gauges per message. During the monitoring session, the dashboard logged all 161 boundary violation events with correctly associated SHAP-derived sensor contribution breakdowns and ExplainNet natural language explanations, demonstrating end-to-end pipeline integrity from raw sensor data ingestion through machine learning inference to explainable dashboard visualization.
+[307] Fig. 8. Dashboard Visualizations using Lovable
+[308] Statement of Contribution
+[309] This interim progress report, and the activities that it has entailed, has been a collaborative effort amongst the group members.
+[310] Sudiksha Samanta (RA2211004010361)
+[311] Data Processing: Structured and pre-processed the buoy_enhanced_dataset.csv including feature selection, class label verification, and preparation of training inputs for both classification models.
+[312] AI/ML Pipeline Development: Designed and implemented WakeNet (XGBoost 4-class disturbance classifier), FusionNet (XGBoost binary boundary violation classifier), and ExplainNet (SHAP TreeExplainer), including batch pre-computation of inference results and explainability outputs.
+[313] Web Dashboard and Backend: Developed the FastAPI backend with WebSocket streaming and built the complete React-based dashboard including the GIS map, alert panel, sensor charts, system health widgets, and fleet status table.
+[314] Uday.V. Anand (RA2211004010395)
+[315] Firmware Development: Wrote and tested the embedded firmware for the Arduino and ESP32 microcontrollers, including sensor acquisition routines, geofence validation logic, and LoRa packet construction.
+[316] Hardware Coding Support: Implemented the edge intelligence processing pipeline in firmware including statistical feature extraction, deep sleep power management, and transmission decision logic.
+[317] Documentation: Responsible for report writing, formatting, diagram preparation, and presentation material development for Review 1 and Review 2 submissions.
+[318] Varala Sathvik (Reg No.- RA2211004010603)
+[319] Hardware Assembly: Physically assembled and integrated all buoy hardware components including the GPS module, MPU6050 IMU, JSN-SR04T ultrasonic sensor, SX1278 LoRa transceiver, and the solar battery power management subsystem.
+[320] Hardware Connections and Interfacing: Carried out all wiring, sensor pinout connections, voltage regulator integration, and waterproof enclosure assembly for marine deployment readiness.
+[321] Sensor Data Acquisition: Performed hardware testing, sensor calibration, and direct data collection from the physical prototype to validate correct sensor outputs across all modalities prior to dataset construction.
+[322] Declaration
+[323] Sudiksha Samanta :
+[324] Uday.V. Anand :
+[325] Varala Sathvik :
+[326] Project Supervisor :
+[327] Dr. Jenath M
+[328] INTERIM PROGRESS REPORT EVALUATION RUBRICS
+[329] (To be filled by Project Supervisor)
+[330] Project Title :
+[331] Project Code:
+[332] Team Member:
+[333] Name of Evaluator :
+[334] Rubrics || Possible Points || Assigned Marks
+[335] Reg No || Reg No || Reg No
+[336] Aim & Objectives, Abstract  Objective complete and well-written  provides all necessary background principles for the experiment || 5
+[337] Content-Introduction, Literature review, System model  Technically correct; Contain in-depth and complete details of the project || 10
+[338] Language (Word Choice, Grammar)  Sentences are complete and grammatical. They flow together easily  Words are chosen for their precise meaning.  Engineering terms and jargon are used correctly; No misspelled words.  Numerical Usage and Illustrations  All figures, graphs, charts, and drawings are accurate, consistent with the text, and of good quality. They enhance understanding of the text.  All items are labelled and referred to in the text.  All equations are clear, accurate, and labelled.   All variables are defined and units specified.   Discussion about the equation development and use is stated. || 5
+[339] Total Points || 20
+[340] Date:        Signature of the Project Guide
