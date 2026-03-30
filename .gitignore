@@ -1,42 +1,57 @@
-# Environments
-.env
-.venv
-env/
-venv/
-ENV/
-env.bak/
-venv.bak/
+# ==========================================
+# Sea Sentinel - Integrated .gitignore
+# ==========================================
 
-# Node
-node_modules/
-dist/
-dist-ssr/
-*.local
-
-# Python
+# ── Python & ML ─────────────────────────────────────────────────────────────
 __pycache__/
 *.py[cod]
 *$py.class
-*.so
+*.pyo
+*.pyd
 .Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
 *.egg-info/
-.installed.cfg
+.eggs/
+dist/
+build/
 *.egg
-.pytest_cache/
 
-# OS generated files
+# ── Datasets & Models ───────────────────────────────────────────────────────
+*.csv
+*.pt
+*.pth
+*.h5
+*.pickle
+*.pkl
+buoy_enhanced_dataset.csv
+
+# ── Virtual Environments ────────────────────────────────────────────────────
+venv/
+.venv/
+env/
+ENV/
+backend/venv/
+
+# ── Jupyter Notebooks ───────────────────────────────────────────────────────
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/
+
+# ── Node.js / Frontend ──────────────────────────────────────────────────────
+node_modules/
+sea-sentinel/node_modules/
+sea-sentinel/dist/
+sea-sentinel/dist-ssr/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ── Environment & Secrets ───────────────────────────────────────────────────
+.env
+.env.local
+.env.*.local
+*.local
+# (Keep .env.example tracked)
+
+# ── OS Generated Files ──────────────────────────────────────────────────────
 .DS_Store
 .DS_Store?
 ._*
@@ -44,14 +59,26 @@ wheels/
 .Trashes
 ehthumbs.db
 Thumbs.db
+desktop.ini
 
-# IDEs
+# ── IDEs & Editors ──────────────────────────────────────────────────────────
 .idea/
 .vscode/
 *.swp
 *.swo
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
 
-# Project specific
+# ── Logs & Temp Files ───────────────────────────────────────────────────────
 *.log
-*.csv
+logs/
 /tmp/
+*.tmp
+*.bak
+
+# ── Generated Output ────────────────────────────────────────────────────────
+images/
+fig_*.png
